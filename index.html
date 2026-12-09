@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Leonida Field Guide — GTA 6 Wildlife, Hunting &amp; Fishing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            night: '#090d16',
+            panel: '#111827',
+            card: '#161f30',
+            vice: '#2dd4bf',
+            sunset: '#fb7185',
+            gold: '#fbbf24'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-night text-slate-100 antialiased selection:bg-vice/30 selection:text-teal-200">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-night/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-rose-400 text-slate-950 shadow-lg shadow-teal-500/20">
+          <i data-lucide="compass" class="h-5 w-5 stroke-[2.25]"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-bold tracking-tight text-white sm:text-lg">Leonida Field Guide</h1>
+          <p class="truncate text-xs text-slate-400">GTA 6 Wildlife, Hunting &amp; Fishing Companion</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="spoilerToggleBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-panel px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-teal-400/60 hover:text-white"
+          title="Hide Chapter 2+ Legendary & Secret animals when in Spoiler-Safe mode"
+        >
+          <i data-lucide="shield" class="h-3.5 w-3.5 text-teal-400"></i>
+          <span id="spoilerToggleLabel">Ch. 2+ Unlocked</span>
+        </button>
+
+        <button
+          id="resetOpenBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-panel px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-400/60 hover:text-rose-300"
+        >
+          <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-5 space-y-5">
+    <!-- Prominent Top Search Bar -->
+    <section aria-label="Search Wildlife" class="rounded-2xl border border-teal-500/30 bg-panel p-3 shadow-lg shadow-black/20 space-y-2">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-teal-400"></i>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search anything: Panther, Mahi Mahi, Shrewsbury SM-69, Deck 2, lure..."
+            class="w-full rounded-xl border border-slate-700 bg-night py-2.5 pl-10 pr-10 text-sm text-white placeholder-slate-400 outline-none transition focus:border-teal-400 focus:ring-1 focus:ring-teal-400/40"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            aria-label="Clear search"
+          >
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <select
+          id="statusFilter"
+          aria-label="Filter by completion status"
+          class="rounded-xl border border-slate-700 bg-night px-3 py-2.5 text-sm text-slate-200 outline-none focus:border-teal-400"
+        >
+          <option value="ALL">All Statuses</option>
+          <option value="UNSTUDIED">Needs Study</option>
+          <option value="UNCOMPLETED">Needs Catch / Hunt</option>
+          <option value="COMPLETED">Completed</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div id="quickSearchChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="shrink-0 text-slate-400">Try:</span>
+          <button type="button" data-q="Shrewsbury SM-69" class="q-chip shrink-0 rounded-md border border-slate-700 bg-night/80 px-2 py-0.5 text-slate-300 hover:border-teal-400/50 hover:text-teal-200">Shrewsbury SM-69</button>
+          <button type="button" data-q="Large Saltwater" class="q-chip shrink-0 rounded-md border border-slate-700 bg-night/80 px-2 py-0.5 text-slate-300 hover:border-teal-400/50 hover:text-teal-200">Large Saltwater</button>
+          <button type="button" data-q="Deck" class="q-chip shrink-0 rounded-md border border-slate-700 bg-night/80 px-2 py-0.5 text-slate-300 hover:border-teal-400/50 hover:text-teal-200">Target Decks</button>
+          <button type="button" data-q="Rare Variant" class="q-chip shrink-0 rounded-md border border-slate-700 bg-night/80 px-2 py-0.5 text-slate-300 hover:border-teal-400/50 hover:text-teal-200">Rare Variants</button>
+        </div>
+        <span id="searchStatusText" class="hidden font-semibold text-teal-300"></span>
+      </div>
+    </section>
+
+
+    <!-- Progress Dashboard -->
+    <section aria-label="Completion Progress" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="rounded-2xl border border-slate-800 bg-panel p-3.5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Discovery (Studied)</span>
+          <i data-lucide="binoculars" class="h-4 w-4 text-teal-400"></i>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-1.5">
+          <span id="statStudied" class="text-2xl font-extrabold text-white">0</span>
+          <span class="text-xs text-slate-400">/ 100 goal</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="barStudied" class="h-full rounded-full bg-teal-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-panel p-3.5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Pro Angler (Fish)</span>
+          <i data-lucide="fish" class="h-4 w-4 text-sky-400"></i>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-1.5">
+          <span id="statFish" class="text-2xl font-extrabold text-white">0</span>
+          <span class="text-xs text-slate-400">/ 35 species</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="barFish" class="h-full rounded-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-panel p-3.5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Legendary Hunts</span>
+          <i data-lucide="crosshair" class="h-4 w-4 text-rose-400"></i>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-1.5">
+          <span id="statLegendary" class="text-2xl font-extrabold text-white">0</span>
+          <span class="text-xs text-slate-400">/ 11 total</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="barLegendary" class="h-full rounded-full bg-rose-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-panel p-3.5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Pristine Payouts</span>
+          <i data-lucide="dollar-sign" class="h-4 w-4 text-amber-400"></i>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-1.5">
+          <span id="statPayout" class="text-2xl font-extrabold text-amber-300">$0</span>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-400">Max Bret Vogel reward earned</p>
+      </div>
+    </section>
+
+    <!-- Scope Note -->
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-500/20 bg-teal-500/5 px-3.5 py-2.5 text-xs text-slate-300">
+      <div class="flex items-center gap-2">
+        <i data-lucide="info" class="h-4 w-4 shrink-0 text-teal-400"></i>
+        <span>
+          Showing <strong class="text-white" id="visibleCountLabel">0</strong> entries (all 11 Legendary Snapmatic animals, all 35 Pro Angler fish, and 56 documented wildlife/birds/pets) out of <strong class="text-white">255</strong> in-game entries.
+        </span>
+      </div>
+      <button id="controlsHelpBtn" type="button" class="font-semibold text-teal-300 underline decoration-teal-400/40 underline-offset-2 hover:text-teal-200">
+        Study &amp; Fishing Controls
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <section aria-label="Region and Category Filters" class="space-y-3">
+
+      <!-- Region Highlighter Bar -->
+      <div class="rounded-2xl border border-slate-800/90 bg-panel/80 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+            <i data-lucide="map-pin" class="h-3.5 w-3.5 text-amber-400"></i>
+            <span>Region Explorer</span>
+            <span id="regionSummaryText" class="font-normal text-slate-400"></span>
+          </div>
+          <button
+            id="regionModeBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/20"
+            title="Switch between highlighting a region on top or hiding other regions"
+          >
+            <i data-lucide="sparkles" class="h-3 w-3"></i>
+            <span id="regionModeLabel">Mode: Highlight</span>
+          </button>
+        </div>
+        <div id="regionPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div id="categoryTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-cat="ALL" type="button" class="cat-tab shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition">All (102)</button>
+        <button data-cat="LEGENDARY" type="button" class="cat-tab shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition">Legendary (11)</button>
+        <button data-cat="FISHING" type="button" class="cat-tab shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition">Fishing (35)</button>
+        <button data-cat="HUNTING" type="button" class="cat-tab shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition">Hunting (32)</button>
+        <button data-cat="BIRDS" type="button" class="cat-tab shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition">Birds (16)</button>
+        <button data-cat="PETS_AQUATIC" type="button" class="cat-tab shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition">Pets &amp; Aquatic (8)</button>
+        <button data-cat="QUICK" type="button" class="cat-tab shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition">Quick Wins (100 Study)</button>
+      </div>
+
+      <!-- Sub-filter Pills for Fishing Lure or Water Type -->
+      <div id="subFilterBar" class="hidden flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-slate-400">Lure / Water:</span>
+        <button data-lure="ALL" type="button" class="lure-pill rounded-lg px-2.5 py-1 text-xs font-medium transition">All</button>
+        <button data-lure="Freshwater" type="button" class="lure-pill rounded-lg px-2.5 py-1 text-xs font-medium transition">Freshwater</button>
+        <button data-lure="Saltwater" type="button" class="lure-pill rounded-lg px-2.5 py-1 text-xs font-medium transition">Saltwater</button>
+        <button data-lure="Small" type="button" class="lure-pill rounded-lg px-2.5 py-1 text-xs font-medium transition">Small Lure</button>
+        <button data-lure="Medium" type="button" class="lure-pill rounded-lg px-2.5 py-1 text-xs font-medium transition">Medium Lure</button>
+        <button data-lure="Large" type="button" class="lure-pill rounded-lg px-2.5 py-1 text-xs font-medium transition">Large Lure</button>
+        <button data-lure="Special" type="button" class="lure-pill rounded-lg px-2.5 py-1 text-xs font-medium transition">Special Lure</button>
+      </div>
+    </section>
+
+    <!-- Cards Grid -->
+    <section id="entriesGrid" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden rounded-2xl border border-dashed border-slate-700 bg-panel/60 p-10 text-center">
+      <i data-lucide="search-x" class="mx-auto h-8 w-8 text-slate-500"></i>
+      <h2 class="mt-2 text-sm font-semibold text-white">No wildlife entries match these filters</h2>
+      <p class="mt-1 text-xs text-slate-400">Try clearing your search, switching regions, or turning off Spoiler-Safe Chapter 1 mode.</p>
+    </div>
+  </main>
+
+  <footer class="mx-auto max-w-6xl px-4 pb-8 pt-4 text-center text-[11px] text-slate-500">
+    Unofficial fan-made companion for Grand Theft Auto VI. Not affiliated with, endorsed by, or sponsored by Rockstar Games or Take-Two Interactive.
+  </footer>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+    <div class="w-full max-w-lg rounded-t-2xl border border-slate-700 bg-panel p-5 shadow-2xl sm:rounded-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modalBadge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold"></span>
+          <h2 id="modalTitle" class="mt-1.5 text-xl font-bold text-white"></h2>
+          <p id="modalRegion" class="text-xs text-slate-400"></p>
+        </div>
+        <button id="modalCloseBtn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Close details">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-3 text-sm">
+        <div class="rounded-xl border border-slate-800 bg-night/70 p-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Location &amp; Habitat</div>
+          <p id="modalLocation" class="mt-1 text-slate-200"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-xl border border-slate-800 bg-night/70 p-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" id="modalGearLabel">Required Gear</div>
+            <p id="modalGear" class="mt-1 font-semibold text-teal-300"></p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-night/70 p-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" id="modalMetaLabel">Unlock / Method</div>
+            <p id="modalMeta" class="mt-1 font-medium text-slate-200"></p>
+          </div>
+        </div>
+
+        <div id="modalPayoutBox" class="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-amber-300">Bret Vogel Payout (Good → Pristine)</span>
+            <span id="modalPayout" class="text-sm font-bold text-amber-200"></span>
+          </div>
+          <p id="modalHandIn" class="mt-1 text-xs text-amber-100/80"></p>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-night/70 p-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Field Tip</div>
+          <p id="modalTip" class="mt-1 text-xs leading-relaxed text-slate-300"></p>
+        </div>
+      </div>
+
+      <div class="mt-5 flex gap-2.5">
+        <button id="modalStudyBtn" type="button" class="flex-1 rounded-xl border px-3 py-2.5 text-xs font-semibold transition"></button>
+        <button id="modalCompleteBtn" type="button" class="flex-1 rounded-xl border px-3 py-2.5 text-xs font-semibold transition"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls Help Modal -->
+  <div id="controlsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-panel p-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">GTA 6 Study &amp; Fishing Controls</h2>
+        <button id="controlsCloseBtn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="mt-3 space-y-3 text-xs leading-relaxed text-slate-300">
+        <div class="rounded-xl border border-slate-800 bg-night/70 p-3">
+          <div class="font-semibold text-teal-300">Studying Animals (100 Discovery Goal)</div>
+          <p class="mt-1">Hold <strong>L1 / LB</strong> to open the weapon wheel and select <strong>Binoculars</strong> (or aim a scoped hunting rifle). Zoom in with <strong>D-pad Up</strong> and hold <strong>R1 / RB</strong> until the Study circle fills. For friendly cats and dogs, aim with <strong>L2 / LT</strong> to praise, then pet.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-night/70 p-3">
+          <div class="font-semibold text-sky-300">Fishing (35 Pro Angler Species)</div>
+          <p class="mt-1">Jason can start fishing in Chapter 1 (rod at the pier west of his home). Hold <strong>L2 / LT</strong> to ready the rod, hold and release <strong>R2 / RT</strong> to cast, reel slowly with the right stick until a bite, press <strong>R2 / RT</strong> to hook, then pull the left stick opposite the fish while rotating the right stick.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-panel p-5 shadow-2xl">
+      <h2 class="text-base font-bold text-white">Reset Field Guide Progress?</h2>
+      <p class="mt-1.5 text-xs text-slate-300">This will clear all Studied, Caught, and Legendary Hunt checkmarks saved in this browser.</p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="resetCancelBtn" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800">Cancel</button>
+        <button id="resetConfirmBtn" type="button" class="rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-400">Clear Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let WILDLIFE_DATA = [];
+
+    const REGIONS = [
+      'ALL',
+      'Mariana County',
+      'Vice City & Swamps',
+      'Port Gellhorn & Mount Kalaga',
+      'Kelly County',
+      'Leonard County',
+      'Lummox County',
+      'Vice-Dale County',
+      'Across Leonida'
+    ];
+
+    const STORAGE_KEY = 'leonida_field_guide_v2';
+    let state = {
+      studiedIds: new Set(),
+      completedIds: new Set(),
+      category: 'ALL',
+      lureFilter: 'ALL',
+      region: 'ALL',
+      regionMode: 'HIGHLIGHT', // 'HIGHLIGHT' or 'FILTER'
+      status: 'ALL',
+      search: '',
+      spoilerSafeCh1: false,
+      activeModalId: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.studiedIds)) state.studiedIds = new Set(parsed.studiedIds);
+          if (Array.isArray(parsed.completedIds)) state.completedIds = new Set(parsed.completedIds);
+          if (typeof parsed.spoilerSafeCh1 === 'boolean') state.spoilerSafeCh1 = parsed.spoilerSafeCh1;
+          if (parsed.regionMode === 'FILTER' || parsed.regionMode === 'HIGHLIGHT') state.regionMode = parsed.regionMode;
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          studiedIds: Array.from(state.studiedIds),
+          completedIds: Array.from(state.completedIds),
+          spoilerSafeCh1: state.spoilerSafeCh1,
+          regionMode: state.regionMode
+        }));
+      } catch (_) {}
+    }
+
+    function formatCurrency(num) {
+      return '$' + num.toLocaleString('en-US');
+    }
+
+    function matchesNonRegionFilters(item) {
+      const q = state.search.trim().toLowerCase();
+      if (state.spoilerSafeCh1 && item.spoilerChapter2) return false;
+      if (state.category === 'LEGENDARY' && item.category !== 'LEGENDARY') return false;
+      if (state.category === 'FISHING' && item.category !== 'FISHING') return false;
+      if (state.category === 'HUNTING' && item.category !== 'HUNTING') return false;
+      if (state.category === 'BIRDS' && item.category !== 'BIRDS') return false;
+      if (state.category === 'PETS_AQUATIC' && item.category !== 'PETS' && item.category !== 'AQUATIC') return false;
+      if (state.category === 'QUICK' && !item.quickWin) return false;
+
+      if (state.category === 'FISHING' && state.lureFilter !== 'ALL') {
+        const text = (item.subCategory + ' ' + item.gear).toLowerCase();
+        if (!text.includes(state.lureFilter.toLowerCase())) return false;
+      }
+
+      const isStudied = state.studiedIds.has(item.id);
+      const isCompleted = state.completedIds.has(item.id);
+      if (state.status === 'UNSTUDIED' && isStudied) return false;
+      if (state.status === 'UNCOMPLETED' && isCompleted) return false;
+      if (state.status === 'COMPLETED' && !isCompleted) return false;
+
+      if (q) {
+        const hay = [item.name, item.subCategory, item.region, item.location, item.gear, item.meta, item.tip].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function getFilteredEntries() {
+      let list = WILDLIFE_DATA.filter(matchesNonRegionFilters);
+      if (state.region !== 'ALL') {
+        if (state.regionMode === 'FILTER') {
+          list = list.filter(i => i.region === state.region);
+        } else {
+          // Highlight mode: sort selected region matches to the top
+          list = [...list].sort((a, b) => {
+            const aMatch = a.region === state.region ? 0 : 1;
+            const bMatch = b.region === state.region ? 0 : 1;
+            return aMatch - bMatch;
+          });
+        }
+      }
+      return list;
+    }
+
+    function updateStats() {
+      const studiedCount = state.studiedIds.size;
+      const fishDone = WILDLIFE_DATA.filter(i => i.category === 'FISHING' && state.completedIds.has(i.id)).length;
+      const legDoneItems = WILDLIFE_DATA.filter(i => i.category === 'LEGENDARY' && state.completedIds.has(i.id));
+      const totalPayout = legDoneItems.reduce((sum, i) => sum + (i.payoutMax || 0), 0);
+
+      document.getElementById('statStudied').textContent = studiedCount;
+      document.getElementById('barStudied').style.width = Math.min(100, (studiedCount / 100) * 100) + '%';
+
+      document.getElementById('statFish').textContent = fishDone;
+      document.getElementById('barFish').style.width = Math.min(100, (fishDone / 35) * 100) + '%';
+
+      document.getElementById('statLegendary').textContent = legDoneItems.length;
+      document.getElementById('barLegendary').style.width = Math.min(100, (legDoneItems.length / 11) * 100) + '%';
+
+      document.getElementById('statPayout').textContent = formatCurrency(totalPayout);
+    }
+
+    function badgeStyle(cat) {
+      if (cat === 'LEGENDARY') return 'bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      if (cat === 'FISHING') return 'bg-sky-500/15 text-sky-300 border border-sky-500/30';
+      if (cat === 'BIRDS') return 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      if (cat === 'PETS' || cat === 'AQUATIC') return 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30';
+      return 'bg-teal-500/15 text-teal-300 border border-teal-500/30';
+    }
+
+    function actionVerb(cat) {
+      if (cat === 'FISHING') return 'Caught';
+      if (cat === 'LEGENDARY') return 'Hunted';
+      return 'Logged';
+    }
+
+    function renderRegionPills() {
+      const baseList = WILDLIFE_DATA.filter(matchesNonRegionFilters);
+      const container = document.getElementById('regionPills');
+      container.innerHTML = REGIONS.map(reg => {
+        const count = reg === 'ALL'
+          ? baseList.length
+          : baseList.filter(i => i.region === reg).length;
+        const active = state.region === reg;
+        const label = reg === 'ALL' ? 'All Regions' : reg;
+        const cls = active
+          ? 'region-pill shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition bg-amber-400 text-slate-950 shadow-sm'
+          : 'region-pill shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition bg-night/80 text-slate-300 border border-slate-800 hover:border-slate-600';
+        return `<button type="button" data-region="${reg}" class="${cls}">
+          <span>${label}</span>
+          <span class="rounded px-1 text-[10px] ${active ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'}">${count}</span>
+        </button>`;
+      }).join('');
+
+      const summaryEl = document.getElementById('regionSummaryText');
+      if (state.region === 'ALL') {
+        summaryEl.textContent = '— tap a region to highlight or filter';
+      } else {
+        const matchCount = baseList.filter(i => i.region === state.region).length;
+        summaryEl.textContent = `— ${matchCount} in ${state.region}`;
+      }
+
+      const modeBtn = document.getElementById('regionModeBtn');
+      const modeLabel = document.getElementById('regionModeLabel');
+      if (state.regionMode === 'HIGHLIGHT') {
+        modeLabel.textContent = 'Mode: Highlight';
+        modeBtn.className = 'inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/20';
+      } else {
+        modeLabel.textContent = 'Mode: Filter Only';
+        modeBtn.className = 'inline-flex items-center gap-1.5 rounded-lg border border-teal-400/40 bg-teal-400/10 px-2.5 py-1 text-[11px] font-semibold text-teal-200 transition hover:bg-teal-400/20';
+      }
+    }
+
+    function renderControls() {
+      const spoilerBtn = document.getElementById('spoilerToggleBtn');
+      const spoilerLabel = document.getElementById('spoilerToggleLabel');
+      if (state.spoilerSafeCh1) {
+        spoilerLabel.textContent = 'Spoiler-Safe (Ch. 1)';
+        spoilerBtn.classList.add('border-amber-400/60', 'text-amber-200');
+      } else {
+        spoilerLabel.textContent = 'Ch. 2+ Unlocked';
+        spoilerBtn.classList.remove('border-amber-400/60', 'text-amber-200');
+      }
+
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        const active = btn.dataset.cat === state.category;
+        btn.className = active
+          ? 'cat-tab shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition bg-teal-400 text-slate-950 shadow-sm'
+          : 'cat-tab shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition bg-panel text-slate-300 border border-slate-800 hover:border-slate-600';
+      });
+
+      const subBar = document.getElementById('subFilterBar');
+      if (state.category === 'FISHING') {
+        subBar.classList.remove('hidden');
+        subBar.classList.add('flex');
+      } else {
+        subBar.classList.add('hidden');
+        subBar.classList.remove('flex');
+      }
+
+      document.querySelectorAll('.lure-pill').forEach(btn => {
+        const active = btn.dataset.lure === state.lureFilter;
+        btn.className = active
+          ? 'lure-pill rounded-lg px-2.5 py-1 text-xs font-medium transition bg-sky-400/20 text-sky-300 border border-sky-400/40'
+          : 'lure-pill rounded-lg px-2.5 py-1 text-xs font-medium transition bg-panel text-slate-400 border border-slate-800 hover:text-slate-200';
+      });
+
+      renderRegionPills();
+    }
+
+    function renderGrid() {
+      const entries = getFilteredEntries();
+      const grid = document.getElementById('entriesGrid');
+      const empty = document.getElementById('emptyState');
+      document.getElementById('visibleCountLabel').textContent = entries.length;
+      updateSearchStatus(entries.length);
+
+      const isHighlighting = state.region !== 'ALL' && state.regionMode === 'HIGHLIGHT';
+
+      if (entries.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = entries.map(item => {
+          const studied = state.studiedIds.has(item.id);
+          const done = state.completedIds.has(item.id);
+          const inSelectedRegion = state.region !== 'ALL' && item.region === state.region;
+
+          let cardHighlightClass = done ? 'border-teal-500/40 bg-card/90' : 'border-slate-800 bg-card';
+          if (isHighlighting) {
+            cardHighlightClass = inSelectedRegion
+              ? 'border-amber-400/80 bg-card ring-1 ring-amber-400/40 shadow-lg shadow-amber-500/10'
+              : 'border-slate-800/60 bg-card/40 opacity-45 hover:opacity-85';
+          }
+
+          const payoutHtml = item.payoutMax
+            ? `<span class="rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300">${formatCurrency(item.payoutMin)}–${formatCurrency(item.payoutMax)}</span>`
+            : '';
+
+          const regionTagHtml = isHighlighting && inSelectedRegion
+            ? `<span class="rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">★ ${item.region}</span>`
+            : `<p class="mt-0.5 text-xs font-medium text-slate-400">${item.region}</p>`;
+
+          return `
+            <article data-card-id="${item.id}" class="group flex flex-col justify-between rounded-2xl border ${cardHighlightClass} p-4 transition hover:border-slate-500 cursor-pointer">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${badgeStyle(item.category)}">${item.subCategory}</span>
+                  ${payoutHtml}
+                </div>
+                <h3 class="mt-2.5 text-base font-bold text-white group-hover:text-teal-300 transition">${item.name}</h3>
+                <div class="mt-1">${regionTagHtml}</div>
+                <p class="mt-2 text-xs text-slate-300 line-clamp-2">${item.location}</p>
+              </div>
+
+              <div class="mt-3.5 space-y-3">
+                <div class="flex items-center justify-between rounded-xl bg-night/70 px-3 py-2 text-xs">
+                  <span class="text-slate-400">${item.gearLabel}</span>
+                  <span class="font-semibold text-teal-300 text-right">${item.gear}</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-action="study"
+                    data-id="${item.id}"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                      studied
+                        ? 'border-teal-400/50 bg-teal-400/15 text-teal-200'
+                        : 'border-slate-700 bg-night/50 text-slate-300 hover:border-slate-500'
+                    }"
+                  >
+                    <i data-lucide="binoculars" class="h-3.5 w-3.5"></i>
+                    <span>${studied ? 'Studied' : 'Study'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-action="complete"
+                    data-id="${item.id}"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                      done
+                        ? 'border-sky-400/50 bg-sky-400/15 text-sky-200'
+                        : 'border-slate-700 bg-night/50 text-slate-300 hover:border-slate-500'
+                    }"
+                  >
+                    <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
+                    <span>${done ? actionVerb(item.category) : 'Mark ' + actionVerb(item.category)}</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openDetailModal(id) {
+      const item = WILDLIFE_DATA.find(x => x.id === id);
+      if (!item) return;
+      state.activeModalId = id;
+
+      const badge = document.getElementById('modalBadge');
+      badge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ' + badgeStyle(item.category);
+      badge.textContent = item.subCategory;
+
+      document.getElementById('modalTitle').textContent = item.name;
+      document.getElementById('modalRegion').textContent = item.region;
+      document.getElementById('modalLocation').textContent = item.location;
+      document.getElementById('modalGearLabel').textContent = item.gearLabel;
+      document.getElementById('modalGear').textContent = item.gear;
+      document.getElementById('modalMetaLabel').textContent = item.metaLabel;
+      document.getElementById('modalMeta').textContent = item.meta;
+      document.getElementById('modalTip').textContent = item.tip;
+
+      const payoutBox = document.getElementById('modalPayoutBox');
+      if (item.payoutMax) {
+        payoutBox.classList.remove('hidden');
+        document.getElementById('modalPayout').textContent = `${formatCurrency(item.payoutMin)} – ${formatCurrency(item.payoutMax)}`;
+        document.getElementById('modalHandIn').textContent = 'Hand-in: ' + item.handIn;
+      } else {
+        payoutBox.classList.add('hidden');
+      }
+
+      syncModalButtons();
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function syncModalButtons() {
+      const item = WILDLIFE_DATA.find(x => x.id === state.activeModalId);
+      if (!item) return;
+      const studied = state.studiedIds.has(item.id);
+      const done = state.completedIds.has(item.id);
+
+      const sBtn = document.getElementById('modalStudyBtn');
+      sBtn.textContent = studied ? '✓ Studied (Discovery)' : 'Mark as Studied';
+      sBtn.className = studied
+        ? 'flex-1 rounded-xl border border-teal-400/50 bg-teal-400/20 px-3 py-2.5 text-xs font-semibold text-teal-200 transition'
+        : 'flex-1 rounded-xl border border-slate-700 bg-night px-3 py-2.5 text-xs font-semibold text-slate-200 hover:border-teal-400/50 transition';
+
+      const cBtn = document.getElementById('modalCompleteBtn');
+      cBtn.textContent = done ? `✓ ${actionVerb(item.category)}` : `Mark ${actionVerb(item.category)}`;
+      cBtn.className = done
+        ? 'flex-1 rounded-xl border border-sky-400/50 bg-sky-400/20 px-3 py-2.5 text-xs font-semibold text-sky-200 transition'
+        : 'flex-1 rounded-xl border border-slate-700 bg-night px-3 py-2.5 text-xs font-semibold text-slate-200 hover:border-sky-400/50 transition';
+    }
+
+    function toggleSetItem(set, id) {
+      if (set.has(id)) set.delete(id);
+      else set.add(id);
+      saveState();
+      updateStats();
+      renderGrid();
+      if (state.activeModalId === id) syncModalButtons();
+    }
+
+    function renderAll() {
+      renderControls();
+      updateStats();
+      renderGrid();
+    }
+
+    // Event Listeners
+    document.getElementById('spoilerToggleBtn').addEventListener('click', () => {
+      state.spoilerSafeCh1 = !state.spoilerSafeCh1;
+      saveState();
+      renderAll();
+    });
+
+    function updateSearchStatus(count) {
+      const el = document.getElementById('searchStatusText');
+      if (!state.search.trim()) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      } else {
+        el.classList.remove('hidden');
+        el.textContent = count + (count === 1 ? ' match' : ' matches') + ' found';
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.search);
+      renderRegionPills();
+      renderGrid();
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderRegionPills();
+      renderGrid();
+    });
+
+    document.getElementById('quickSearchChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('.q-chip');
+      if (!btn) return;
+      state.search = btn.dataset.q;
+      state.category = 'ALL';
+      state.region = 'ALL';
+      document.getElementById('searchInput').value = state.search;
+      document.getElementById('clearSearchBtn').classList.remove('hidden');
+      renderControls();
+      renderGrid();
+    });
+
+    document.getElementById('regionPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.region-pill');
+      if (!btn) return;
+      state.region = btn.dataset.region;
+      renderRegionPills();
+      renderGrid();
+    });
+
+    document.getElementById('regionModeBtn').addEventListener('click', () => {
+      state.regionMode = state.regionMode === 'HIGHLIGHT' ? 'FILTER' : 'HIGHLIGHT';
+      saveState();
+      renderRegionPills();
+      renderGrid();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', (e) => {
+      state.status = e.target.value;
+      renderRegionPills();
+      renderGrid();
+    });
+
+    document.getElementById('categoryTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-tab');
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      renderControls();
+      renderGrid();
+    });
+
+    document.getElementById('subFilterBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.lure-pill');
+      if (!btn) return;
+      state.lureFilter = btn.dataset.lure;
+      renderControls();
+      renderGrid();
+    });
+
+    document.getElementById('entriesGrid').addEventListener('click', (e) => {
+      const actionBtn = e.target.closest('button[data-action]');
+      if (actionBtn) {
+        e.stopPropagation();
+        const id = actionBtn.dataset.id;
+        if (actionBtn.dataset.action === 'study') toggleSetItem(state.studiedIds, id);
+        if (actionBtn.dataset.action === 'complete') toggleSetItem(state.completedIds, id);
+        return;
+      }
+      const card = e.target.closest('article[data-card-id]');
+      if (card) openDetailModal(card.dataset.cardId);
+    });
+
+    document.getElementById('modalStudyBtn').addEventListener('click', () => {
+      if (state.activeModalId) toggleSetItem(state.studiedIds, state.activeModalId);
+    });
+
+    document.getElementById('modalCompleteBtn').addEventListener('click', () => {
+      if (state.activeModalId) toggleSetItem(state.completedIds, state.activeModalId);
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+      state.activeModalId = null;
+    });
+
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') {
+        document.getElementById('detailModal').classList.add('hidden');
+        state.activeModalId = null;
+      }
+    });
+
+    document.getElementById('controlsHelpBtn').addEventListener('click', () => {
+      document.getElementById('controlsModal').classList.remove('hidden');
+    });
+
+    document.getElementById('controlsCloseBtn').addEventListener('click', () => {
+      document.getElementById('controlsModal').classList.add('hidden');
+    });
+
+    document.getElementById('controlsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'controlsModal') document.getElementById('controlsModal').classList.add('hidden');
+    });
+
+    document.getElementById('resetOpenBtn').addEventListener('click', () => {
+      document.getElementById('resetModal').classList.remove('hidden');
+    });
+
+    document.getElementById('resetCancelBtn').addEventListener('click', () => {
+      document.getElementById('resetModal').classList.add('hidden');
+    });
+
+    document.getElementById('resetConfirmBtn').addEventListener('click', () => {
+      state.studiedIds.clear();
+      state.completedIds.clear();
+      saveState();
+      document.getElementById('resetModal').classList.add('hidden');
+      renderAll();
+    });
+
+    async function initApp() {
+      loadState();
+      try {
+        const res = await fetch('./data/wildlife.json');
+        if (res.ok) WILDLIFE_DATA = await res.json();
+      } catch (err) {
+        console.error('Failed to load wildlife.json', err);
+      }
+      renderAll();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+    initApp();
+  </script>
+</body>
+</html>
